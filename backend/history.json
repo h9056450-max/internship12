@@ -1,0 +1,23 @@
+[
+  {
+    "to": "david@example.com",
+    "subject": "h9056450@gmail.com",
+    "status": "Sent",
+    "messageId": "1a2ccf207c95d535",
+    "date": "2026-12-31T16:32:24.088Z"
+  },
+  {
+    "to": "michael@example.com",
+    "subject": "h9056450@gmail.com",
+    "status": "Sent",
+    "messageId": "1a2ccee4e97ce823",
+    "date": "2026-12-31T16:28:20.628Z"
+  },
+  {
+    "to": "taylor@example.com",
+    "subject": "h9056450@gmail.com",
+    "status": "Sent",
+    "messageId": "1a2ccea401e4d5da",
+    "date": "2026-12-31T16:23:54.599Z"
+  }
+]

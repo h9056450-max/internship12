@@ -134,10 +134,22 @@ function updateStatistics() {
     document.getElementById("businessBuyers").textContent =
         buyers.filter(buyer => buyer.type === "Business").length;
 
-    document.getElementById("emailsSent").textContent = 0;
+    loadEmailsSent();
 
 }
 
+
+// Count successfully sent emails from the backend
+async function loadEmailsSent() {
+    try {
+        const response = await fetch("http://localhost:5000/api/gmail/history");
+        const { history } = await response.json();
+        document.getElementById("emailsSent").textContent =
+            history.filter(item => item.status === "Sent").length;
+    } catch (error) {
+        console.error("Could not load email count:", error);
+    }
+}
 
 // Display saved buyers when page loads
 displayBuyers();

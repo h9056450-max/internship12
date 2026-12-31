@@ -20,18 +20,15 @@
         <p class="menu-title">MAIN MENU</p>
 
         <nav>
-            <a href="#" class="active">Dashboard</a>
-            <a href="#">Buyer Discovery</a>
-            <a href="#">Lead Management</a>
-            <a href="#">AI Classification</a>
+            <a href="index.html" class="active">Dashboard</a>
+            <a href="#discovery">Buyer Discovery</a>
+            <a href="#leads">Lead Management</a>
+            <a href="#classify">AI Classification</a>
             <a href="email-marketing.html">Email Marketing</a>
-            <a href="#">Email History</a>
+            <a href="email-history.html">Email History</a>
         </nav>
 
-        <div class="sidebar-bottom">
-            <a href="#">Settings</a>
-        </div>
-
+        
     </aside>
 
 
@@ -76,7 +73,7 @@
         </section>
 
 
-        <section class="leads-section">
+        <section class="leads-section" id="leads">
 
             <div class="section-header">
                 <div>
@@ -84,8 +81,7 @@
                     <p>Manage your potential export customers.</p>
                 </div>
 
-                <button id="viewAllBtn">View All</button>
-            </div>
+                            </div>
 
             <div class="table-container">
 
@@ -115,7 +111,7 @@
 
         <section class="bottom-section">
 
-           <div class="info-card">
+           <div class="info-card" id="discovery">
     <h3>Buyer Discovery</h3>
 
     <p>Import potential international buyers from a CSV file.</p>
@@ -132,7 +128,7 @@
     </button>
 </div>
 
-            <div class="info-card">
+            <div class="info-card" id="classify">
                 <h3>AI Classification</h3>
                 <p>Use AI to identify business and individual buyers.</p>
                 <button id="classifyBtn">Classify Leads</button>

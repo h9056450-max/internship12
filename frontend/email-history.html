@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExportFlow | Email History</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <h2>ExportFlow<span>.</span></h2>
+
+        <p class="menu-title">MAIN MENU</p>
+
+        <nav>
+            <a href="index.html">Dashboard</a>
+            <a href="index.html#discovery">Buyer Discovery</a>
+            <a href="index.html#leads">Lead Management</a>
+            <a href="index.html#classify">AI Classification</a>
+            <a href="email-marketing.html">Email Marketing</a>
+            <a href="email-history.html" class="active">Email History</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header>
+            <div>
+                <h1>Email History</h1>
+                <p>Emails sent from this dashboard.</p>
+            </div>
+        </header>
+        <section class="info-card" style="overflow-x: auto;">
+            <table style="width: 100%; text-align: left;">
+                <thead><tr><th>Recipient</th><th>Subject</th><th>Status</th><th>Date</th></tr></thead>
+                <tbody id="historyTable"></tbody>
+            </table>
+            <p id="historyStatus">Loading...</p>
+        </section>
+    </main>
+
+</div>
+
+<script src="email-history.js"></script>
+
+</body>
+</html>

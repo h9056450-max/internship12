@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
+import fs from "fs";
 import { GoogleGenAI } from "@google/genai";
 import { google } from "googleapis";
 
@@ -8,7 +9,10 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+app.use(cors({
+    origin: "http://127.0.0.1:5500",
+    credentials: true
+}));
 app.use(express.json());
 
 const ai = new GoogleGenAI({
@@ -23,7 +27,15 @@ const oauth2Client = new google.auth.OAuth2(
 );
 
 let gmailTokens = null;
-let emailHistory = [];
+const HISTORY_FILE = "history.json";
+let emailHistory = fs.existsSync(HISTORY_FILE)
+    ? JSON.parse(fs.readFileSync(HISTORY_FILE, "utf8"))
+    : [];
+
+function saveHistory(entry) {
+    emailHistory.unshift({ ...entry, date: new Date().toISOString() });
+    fs.writeFileSync(HISTORY_FILE, JSON.stringify(emailHistory, null, 2));
+}
 
 // Test backend
 app.get("/", (req, res) => {
@@ -164,15 +176,37 @@ app.post("/api/gmail/send", async (req, res) => {
             auth: oauth2Client
         });
 
-        // Create email
+        // Create email with the product PDF attached
+        if (!fs.existsSync("product.pdf")) {
+            return res.status(400).json({
+                error: "product.pdf is missing from the backend folder."
+            });
+        }
+
+        const boundary = "exportflow_boundary";
+        const pdf = fs.readFileSync("product.pdf")
+            .toString("base64")
+            .match(/.{1,76}/g)
+            .join("\r\n");
+
         const email = [
             `To: ${to}`,
             `Subject: ${subject}`,
             "MIME-Version: 1.0",
-            "Content-Type: text/plain; charset=UTF-8",
-            "Content-Transfer-Encoding: 7bit",
+            `Content-Type: multipart/mixed; boundary="${boundary}"`,
             "",
-            message
+            `--${boundary}`,
+            "Content-Type: text/plain; charset=UTF-8",
+            "",
+            message,
+            "",
+            `--${boundary}`,
+            'Content-Type: application/pdf; name="product.pdf"',
+            'Content-Disposition: attachment; filename="product.pdf"',
+            "Content-Transfer-Encoding: base64",
+            "",
+            pdf,
+            `--${boundary}--`
         ].join("\r\n");
 
         const encodedEmail = Buffer
@@ -187,18 +221,7 @@ app.post("/api/gmail/send", async (req, res) => {
             }
         });
 
-        // Save email history in session
-        if (!req.session.emailHistory) {
-            req.session.emailHistory = [];
-        }
-
-        emailHistory.unshift({
-            to,
-            subject,
-            status: "Sent",
-            date: new Date().toISOString(),
-            messageId: result.data.id
-        });
+        saveHistory({ to, subject, status: "Sent", messageId: result.data.id });
 
         res.json({
             success: true,
@@ -208,6 +231,7 @@ app.post("/api/gmail/send", async (req, res) => {
 
     } catch (error) {
         console.error("Gmail sending error:", error);
+        saveHistory({ to: req.body.to, subject: req.body.subject, status: "Failed" });
 
         res.status(500).json({
             success: false,
@@ -219,7 +243,7 @@ app.post("/api/gmail/send", async (req, res) => {
 // Get email history
 app.get("/api/gmail/history", (req, res) => {
     res.json({
-        history: req.session.emailHistory || []
+        history: emailHistory
     });
 });
 app.listen(process.env.PORT || 5000, () => {
