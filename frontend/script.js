@@ -32,10 +32,17 @@ addLeadBtn.addEventListener("click", function () {
         return;
     }
 
+    const phone = prompt("Enter phone number (optional):") || "";
+
     // Basic email validation
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
     const validEmail = emailPattern.test(email.trim());
+
+    if (!validEmail) {
+        alert("Invalid email address. Buyer not saved.");
+        return;
+    }
 
     // Create buyer object
     const buyer = {
@@ -44,6 +51,7 @@ addLeadBtn.addEventListener("click", function () {
         company: company.trim(),
         email: email.trim(),
         country: country.trim(),
+        phone: phone.trim(),
         type: "Unclassified",
         valid: validEmail
     };
@@ -85,7 +93,7 @@ function displayBuyers() {
 
         leadsTable.innerHTML = `
             <tr>
-                <td colspan="5">No buyers added yet.</td>
+                <td colspan="6">No buyers added yet.</td>
             </tr>
         `;
 
@@ -102,6 +110,7 @@ function displayBuyers() {
             buyer.company,
             buyer.email,
             buyer.country,
+            buyer.phone || "-",
             buyer.type
         ];
 
@@ -142,7 +151,7 @@ function updateStatistics() {
 // Count successfully sent emails from the backend
 async function loadEmailsSent() {
     try {
-        const response = await fetch("http://localhost:5000/api/gmail/history");
+        const response = await fetch("/api/gmail/history");
         const { history } = await response.json();
         document.getElementById("emailsSent").textContent =
             history.filter(item => item.status === "Sent").length;
@@ -208,6 +217,7 @@ csvFile.addEventListener("change", function (event) {
             if (duplicate) return;
 
             const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailPattern.test(record.email)) return;
 
             buyers.push({
                 id: Date.now() + imported,
@@ -215,6 +225,7 @@ csvFile.addEventListener("change", function (event) {
                 company: record.company || "",
                 email: record.email,
                 country: record.country || "",
+                phone: record.phone || "",
                 type: "Unclassified",
                 valid: emailPattern.test(record.email)
             });
@@ -251,7 +262,7 @@ classifyBtn.addEventListener("click", async function () {
 
     try {
 
-        const response = await fetch("http://localhost:5000/api/classify", {
+        const response = await fetch("/api/classify", {
 
             method: "POST",
 

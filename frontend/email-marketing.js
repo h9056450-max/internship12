@@ -1,4 +1,4 @@
-const API = "http://localhost:5000";
+const API = "";
 
 // HTML elements
 const connectGmailBtn =
@@ -53,7 +53,7 @@ function loadBuyers() {
     buyerSelect.innerHTML =
         '<option value="">Select a buyer</option>';
 
-    buyers.forEach(buyer => {
+    buyers.filter(buyer => buyer.email).forEach(buyer => {
 
         const option = document.createElement("option");
 
@@ -101,6 +101,16 @@ sendEmailBtn.addEventListener("click", async function () {
         emailStatus.textContent =
             "Please fill all email fields.";
         return;
+    }
+
+    // Warn before emailing the same person again
+    try {
+        const { history } = await (await fetch(`${API}/api/gmail/history`)).json();
+        const already = history.some(item =>
+            item.status === "Sent" && item.to.toLowerCase() === to.toLowerCase());
+        if (already && !confirm("You already emailed this address. Send again?")) return;
+    } catch (error) {
+        console.error(error);
     }
 
     sendEmailBtn.disabled = true;

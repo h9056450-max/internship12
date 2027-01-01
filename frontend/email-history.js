@@ -3,7 +3,7 @@ const statusText = document.getElementById("historyStatus");
 
 async function loadHistory() {
     try {
-        const response = await fetch("http://localhost:5000/api/gmail/history");
+        const response = await fetch("/api/gmail/history");
         const { history } = await response.json();
 
         history.forEach(item => {

@@ -92,13 +92,14 @@
                             <th>COMPANY</th>
                             <th>EMAIL</th>
                             <th>COUNTRY</th>
+                            <th>PHONE</th>
                             <th>BUYER TYPE</th>
                         </tr>
                     </thead>
 
                     <tbody id="leadsTable">
                         <tr>
-                            <td colspan="5">No buyers added yet.</td>
+                            <td colspan="6">No buyers added yet.</td>
                         </tr>
                     </tbody>
 
@@ -114,7 +115,11 @@
            <div class="info-card" id="discovery">
     <h3>Buyer Discovery</h3>
 
-    <p>Import potential international buyers from a CSV file.</p>
+    <p>Search a US city, or import buyers from a CSV file.</p>
+
+    <input type="text" id="cityInput" placeholder="Houston, Texas">
+    <button id="discoverBtn">Find Buyers</button>
+    <small>Map data &copy; OpenStreetMap contributors</small>
 
     <input
         type="file"
@@ -141,6 +146,7 @@
 </div>
 
 <script src="script.js"></script>
+<script src="discover.js"></script>
 
 </body>
 </html>

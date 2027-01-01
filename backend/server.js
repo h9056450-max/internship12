@@ -1,7 +1,7 @@
 import express from "express";
-import cors from "cors";
 import dotenv from "dotenv";
 import fs from "fs";
+import { discoverBuyers } from "./discover.js";
 import { GoogleGenAI } from "@google/genai";
 import { google } from "googleapis";
 
@@ -9,10 +9,20 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors({
-    origin: "http://127.0.0.1:5500",
-    credentials: true
-}));
+// Password protection for the whole app
+if (!process.env.APP_PASSWORD) {
+    throw new Error("Set APP_PASSWORD in your environment.");
+}
+
+app.use((req, res, next) => {
+    const encoded = (req.headers.authorization || "").split(" ")[1] || "";
+    const login = Buffer.from(encoded, "base64").toString();
+    if (login === `admin:${process.env.APP_PASSWORD}`) return next();
+    res.set("WWW-Authenticate", 'Basic realm="ExportFlow"');
+    res.status(401).send("Login required");
+});
+
+app.use(express.static("../frontend"));
 app.use(express.json());
 
 const ai = new GoogleGenAI({
@@ -36,11 +46,6 @@ function saveHistory(entry) {
     emailHistory.unshift({ ...entry, date: new Date().toISOString() });
     fs.writeFileSync(HISTORY_FILE, JSON.stringify(emailHistory, null, 2));
 }
-
-// Test backend
-app.get("/", (req, res) => {
-    res.send("ExportFlow Backend is running!");
-});
 
 // AI buyer classification
 app.post("/api/classify", async (req, res) => {
@@ -86,6 +91,16 @@ app.post("/api/classify", async (req, res) => {
     }
 });
 
+// Find buyers in a US city
+app.post("/api/discover", async (req, res) => {
+    try {
+        res.json({ results: await discoverBuyers(String(req.body.city || "")) });
+    } catch (error) {
+        console.error("Discovery error:", error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
 // Start Google Gmail authentication
 app.get("/auth/google", (req, res) => {
     const authUrl = oauth2Client.generateAuthUrl({
@@ -120,7 +135,7 @@ app.get("/auth/google/callback", async (req, res) => {
         console.log("Gmail connected successfully!");
 
         res.redirect(
-            "http://127.0.0.1:5500/frontend/email-marketing.html?connected=true"
+            "/email-marketing.html?connected=true"
         );
 
     } catch (error) {
@@ -199,6 +214,8 @@ app.post("/api/gmail/send", async (req, res) => {
             "Content-Type: text/plain; charset=UTF-8",
             "",
             message,
+            "",
+            "If you do not wish to receive further emails, reply with UNSUBSCRIBE.",
             "",
             `--${boundary}`,
             'Content-Type: application/pdf; name="product.pdf"',
