@@ -4,9 +4,39 @@ const HEADERS = { "User-Agent": "ExportFlow-student-project/1.0" };
 const EMAIL = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/gi;
 
 async function getJson(url, options = {}) {
-    const res = await fetch(url, { ...options, headers: HEADERS, signal: AbortSignal.timeout(60000) });
-    if (!res.ok) throw new Error(`Map service returned ${res.status}. Try again in a minute.`);
+    const host = new URL(url).hostname;
+    let res;
+    try {
+        res = await fetch(url, { ...options, headers: HEADERS, signal: AbortSignal.timeout(30000) });
+    } catch (error) {
+        throw new Error(`Could not reach ${host} (${error.cause?.code || error.name})`);
+    }
+    if (!res.ok) throw new Error(`${host} returned ${res.status}`);
     return res.json();
+}
+
+const OVERPASS_SERVERS = [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.private.coffee/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+    "https://overpass.maprva.org/api/interpreter"
+];
+
+// Try each map server until one answers
+async function searchMap(query) {
+    const errors = [];
+    for (const server of OVERPASS_SERVERS) {
+        try {
+            const data = await getJson(server,
+                { method: "POST", body: new URLSearchParams({ data: query }) });
+            if (data.remark) throw new Error(`${new URL(server).hostname}: search did not finish`);
+            return data;
+        } catch (error) {
+            console.error(error.message);
+            errors.push(error.message);
+        }
+    }
+    throw new Error(errors.join("; "));
 }
 
 // Accept an address only if its domain can receive mail
@@ -43,11 +73,10 @@ export async function discoverBuyers(city) {
         `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=${encodeURIComponent(city)}`);
     if (!place) throw new Error("City not found. Try a format like: Houston, Texas");
 
-    const query = `[out:json][timeout:50];
+    const query = `[out:json][timeout:25];
         nwr["shop"~"^(interior_decoration|houseware|gift|furniture)$"]["name"](around:20000,${place.lat},${place.lon});
         out tags 60;`;
-    const data = await getJson("https://overpass-api.de/api/interpreter",
-        { method: "POST", body: new URLSearchParams({ data: query }) });
+    const data = await searchMap(query);
 
     const shops = data.elements
         .map(({ tags }) => {
